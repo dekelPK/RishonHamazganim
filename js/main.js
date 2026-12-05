@@ -78,3 +78,40 @@
   var ba = $("ba");
   if (ba) $("baRange").addEventListener("input", function (e) { ba.style.setProperty("--p", e.target.value + "%"); });
 })();
+
+// ===== תפריט נגישות =====
+(function () {
+  var opts = [
+    ["a11y-contrast", "ניגודיות גבוהה"], ["a11y-links", "הדגשת קישורים"],
+    ["a11y-font", "גופן קריא"], ["a11y-stop", "עצירת אנימציות"], ["a11y-cursor", "סמן עכבר גדול"]
+  ];
+  var root = document.documentElement, KEY = "a11y";
+  var st = JSON.parse(localStorage.getItem(KEY) || '{"f":0,"on":[]}');
+  function apply() {
+    root.classList.remove("a11y-f1", "a11y-f2", "a11y-f3");
+    if (st.f) root.classList.add("a11y-f" + st.f);
+    opts.forEach(function (o) { root.classList.toggle(o[0], st.on.indexOf(o[0]) > -1); });
+    localStorage.setItem(KEY, JSON.stringify(st));
+    panel.querySelectorAll("[data-k]").forEach(function (b) { b.setAttribute("aria-pressed", st.on.indexOf(b.dataset.k) > -1); });
+  }
+  var btn = document.createElement("button");
+  btn.className = "a11y-btn"; btn.setAttribute("aria-label", "תפריט נגישות"); btn.setAttribute("aria-expanded", "false"); btn.setAttribute("aria-controls", "a11yPanel"); btn.textContent = "♿";
+  var panel = document.createElement("div");
+  panel.className = "a11y-panel"; panel.id = "a11yPanel"; panel.setAttribute("role", "dialog"); panel.setAttribute("aria-label", "תפריט נגישות");
+  panel.innerHTML = '<h2>♿ נגישות</h2><div class="a11y-row"><button id="fPlus">הגדלת טקסט A+</button><button id="fMinus">הקטנת טקסט A−</button></div>' +
+    opts.map(function (o) { return '<button data-k="' + o[0] + '" aria-pressed="false">' + o[1] + "</button>"; }).join("") +
+    '<button id="aReset">איפוס הגדרות</button><a href="accessibility.html">הצהרת נגישות</a>';
+  document.body.appendChild(panel); document.body.appendChild(btn);
+  btn.addEventListener("click", function () { btn.setAttribute("aria-expanded", panel.classList.toggle("open")); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") { panel.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); btn.focus(); } });
+  panel.addEventListener("click", function (e) {
+    var t = e.target, k = t.dataset && t.dataset.k;
+    if (k) { var i = st.on.indexOf(k); i > -1 ? st.on.splice(i, 1) : st.on.push(k); }
+    else if (t.id === "fPlus") st.f = Math.min(3, st.f + 1);
+    else if (t.id === "fMinus") st.f = Math.max(0, st.f - 1);
+    else if (t.id === "aReset") st = { f: 0, on: [] };
+    else return;
+    apply();
+  });
+  apply();
+})();
