@@ -4,9 +4,14 @@
   var wa = function (t) { return "https://wa.me/" + B.phoneIntl + (t ? "?text=" + encodeURIComponent(t) : ""); };
   document.querySelectorAll("[data-phone]").forEach(function (e) { e.textContent = B.phoneDisplay; });
   document.querySelectorAll("[data-call]").forEach(function (e) { e.href = tel; });
-  document.querySelectorAll("[data-wa]").forEach(function (e) {
-    e.href = wa("שלום, אשמח לקבל מידע משירות " + B.name); e.target = "_blank"; e.rel = "noopener";
-  });
+  var en = function () { return localStorage.getItem("lang") === "en"; };
+  function links() {
+    document.querySelectorAll("[data-wa]").forEach(function (e) {
+      e.href = wa(en() ? "Hello, I'd like information about Rishon HaMazganim's services" : "שלום, אשמח לקבל מידע משירות " + B.name); e.target = "_blank"; e.rel = "noopener";
+    });
+  }
+  links();
+  document.addEventListener("langchange", function () { links(); if (window.__calc) window.__calc(); });
   if ($("yr")) $("yr").textContent = new Date().getFullYear();
 
   // active nav link on inner pages
@@ -52,7 +57,9 @@
   if (form) form.addEventListener("submit", function (e) {
     e.preventDefault();
     var f = e.target;
-    var t = "שלום, שמי " + f.name.value + "\nטלפון: " + f.phone.value + "\nנושא: " + f.service.value + (f.msg.value ? "\nפרטים: " + f.msg.value : "");
+    var t = en()
+      ? "Hello, my name is " + f.name.value + "\nPhone: " + f.phone.value + "\nSubject: " + f.service.options[f.service.selectedIndex].text + (f.msg.value ? "\nDetails: " + f.msg.value : "")
+      : "שלום, שמי " + f.name.value + "\nטלפון: " + f.phone.value + "\nנושא: " + f.service.value + (f.msg.value ? "\nפרטים: " + f.msg.value : "");
     window.open(wa(t), "_blank", "noopener");
   });
 
@@ -67,10 +74,13 @@
       var hp = btu / 9000, sizes = [1, 1.5, 2, 2.5, 3], pick = sizes.find(function (x) { return x >= hp - .05; });
       $("btu").textContent = btu.toLocaleString("he-IL");
       $("hp").textContent = pick || "3+";
-      var msg = "שלום, השתמשתי במחשבון באתר: " + a + " מ״ר, המלצה ~" + (pick || "3+") + " כ״ס (" + btu + " BTU). אשמח להצעת מחיר.";
+      var msg = en()
+        ? "Hello, I used the website calculator: " + a + " m², recommendation ~" + (pick || "3+") + " HP (" + btu + " BTU). I'd like a quote."
+        : "שלום, השתמשתי במחשבון באתר: " + a + " מ״ר, המלצה ~" + (pick || "3+") + " כ״ס (" + btu + " BTU). אשמח להצעת מחיר.";
       $("calcWa").href = wa(msg);
     };
     ids.forEach(function (i) { $(i).addEventListener("input", calc); });
+    window.__calc = calc;
     calc();
   }
 
