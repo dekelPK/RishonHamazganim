@@ -145,3 +145,6 @@ html.a11y-stop .reveal{opacity:1!important;transform:none!important}
 html.a11y-stop .flakes{display:none}
 html.a11y-cursor,html.a11y-cursor *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M4 2l26 14-11 3 7 14-5 2-7-14-8 8z' fill='%23000' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E") 4 2,auto!important}
 .lang-btn{font-size:.8rem;font-weight:800}
+.calc>*{min-width:0}
+.calc select,.calc input{min-width:0;max-width:100%;width:100%}
+@media(max-width:600px){.calc .row2{grid-template-columns:1fr}}
